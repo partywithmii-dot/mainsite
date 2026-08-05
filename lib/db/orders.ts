@@ -66,3 +66,57 @@ export async function updateOrderStatus(
     .eq("id", id);
   if (error) throw new Error(error.message);
 }
+
+export type NewOrderInput = {
+  type: OrderType;
+  customer_name: string;
+  customer_email: string;
+  customer_phone?: string | null;
+  customer_address?: string | null;
+  event_date?: string | null;
+  event_location?: string | null;
+  event_time?: string | null;
+  setup_available_time?: string | null;
+  items?: Order["items"];
+  subtotal?: number | null;
+  total?: number | null;
+  package_id?: string | null;
+  package_name?: string | null;
+  locale: string;
+};
+
+export async function createOrder(input: NewOrderInput) {
+  const { data, error } = await supabaseAdmin()
+    .from("orders")
+    .insert({ ...input, status: "new" })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+  return data.id as string;
+}
+
+// Placeholder name used when we only have an email so far (cart opened, checkout not
+// finished) — lets the order show up in Pedidos as a lead even if the visitor never
+// completes the form. Real name overwrites it in completeOrder.
+const PENDING_NAME = "(pendente / pending)";
+
+export async function createLeadOrder(input: {
+  type: OrderType;
+  customer_email: string;
+  locale: string;
+  items?: Order["items"];
+  total?: number | null;
+}) {
+  const { data, error } = await supabaseAdmin()
+    .from("orders")
+    .insert({ ...input, customer_name: PENDING_NAME, status: "new" })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+  return data.id as string;
+}
+
+export async function completeOrder(id: string, input: Omit<NewOrderInput, "type">) {
+  const { error } = await supabaseAdmin().from("orders").update(input).eq("id", id);
+  if (error) throw new Error(error.message);
+}
