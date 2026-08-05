@@ -116,7 +116,7 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     "fs.pillar3desc": "We deliver, install, style and strike — aiming to give you more than what was promised, every time.",
     "fs.quoteP": "Every party is different — tell us the details and we'll put together a real quote for yours.",
     "visit.eyebrow": "Visit Us",
-    "visit.h2": "Come see the acervo in person.",
+    "visit.h2": "Come see the warehouse in person.",
     "visit.p": "Our warehouse in Fall River, MA is where every piece lives between parties.",
     "visit.reviewBtn": "Leave us a Google review",
     "visit.directionsBtn": "Get directions",
