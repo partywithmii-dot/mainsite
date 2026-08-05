@@ -8,6 +8,8 @@ import { useTheme } from "@/lib/theme/ThemeContext";
 import type { RentalItem, RentalCategory } from "@/lib/db/rental-items";
 import type { GalleryPhoto, EventType } from "@/lib/db/gallery";
 import type { PhotoboothPackage } from "@/lib/db/photobooth";
+import type { HeroImage } from "@/lib/db/hero-images";
+import type { PhotoboothVideo } from "@/lib/db/photobooth-videos";
 import {
   captureLeadEmail,
   submitRentalOrder,
@@ -28,10 +30,14 @@ export default function SitePage({
   rentalItems,
   galleryPhotos,
   photoboothPackages,
+  heroImages,
+  photoboothVideos,
 }: {
   rentalItems: RentalItem[];
   galleryPhotos: GalleryPhoto[];
   photoboothPackages: PhotoboothPackage[];
+  heroImages: HeroImage[];
+  photoboothVideos: PhotoboothVideo[];
 }) {
   const { locale, setLocale, t } = useLocale();
   const { theme, toggleTheme } = useTheme();
@@ -40,6 +46,17 @@ export default function SitePage({
   const [navOpen, setNavOpen] = useState(false);
   const [year, setYear] = useState("");
   useEffect(() => setYear(String(new Date().getFullYear())), []);
+
+  /* ---------- HERO SLIDESHOW ---------- */
+  const [heroIndex, setHeroIndex] = useState(0);
+  useEffect(() => {
+    if (heroImages.length < 2) return;
+    const id = setInterval(() => setHeroIndex((i) => (i + 1) % heroImages.length), 5000);
+    return () => clearInterval(id);
+  }, [heroImages.length]);
+
+  /* ---------- PHOTOBOOTH VIDEO PLAYLIST ---------- */
+  const [pbVideoIndex, setPbVideoIndex] = useState(0);
 
   /* ---------- RENTALS ---------- */
   const [rentalFilter, setRentalFilter] = useState<"all" | RentalCategory>("all");
@@ -364,8 +381,23 @@ export default function SitePage({
               </div>
             </div>
             <div className="hero-art" aria-hidden="true">
-              <div className="ring r1" />
-              <div className="ring r2" />
+              {heroImages.length > 0 ? (
+                heroImages.map((img, i) => (
+                  <div
+                    key={img.id}
+                    className="hero-slide"
+                    style={{
+                      backgroundImage: `url(${img.image_url})`,
+                      opacity: i === heroIndex ? 1 : 0,
+                    }}
+                  />
+                ))
+              ) : (
+                <>
+                  <div className="ring r1" />
+                  <div className="ring r2" />
+                </>
+              )}
             </div>
           </div>
         </section>
@@ -408,9 +440,16 @@ export default function SitePage({
                   const inCart = cart.has(item.id);
                   return (
                     <article className="rental-card" key={item.id}>
-                      <div className="rental-thumb" style={{ background: "linear-gradient(150deg, var(--blue-haze), var(--lunar-glow) 70%)" }}>
+                      <div
+                        className="rental-thumb"
+                        style={
+                          item.photo_url
+                            ? { backgroundImage: `url(${item.photo_url})`, backgroundSize: "cover", backgroundPosition: "center" }
+                            : { background: "linear-gradient(150deg, var(--blue-haze), var(--lunar-glow) 70%)" }
+                        }
+                      >
                         <span className="tag">{t("filters." + item.category)}</span>
-                        <span>{item.icon}</span>
+                        {!item.photo_url && <span>{item.icon}</span>}
                       </div>
                       <div className="rental-body">
                         <h3>{item.name[locale]}</h3>
@@ -462,11 +501,15 @@ export default function SitePage({
                   return (
                     <div
                       key={inst.uid}
-                      className="ds-item"
+                      className={`ds-item${item.photo_url ? " ds-item-photo" : ""}`}
                       style={{ left: inst.x + "%", top: inst.y + "%", zIndex: inst.z }}
                       onPointerDown={(e) => dragDsInstance(inst.uid, e)}
                     >
-                      {item.icon}
+                      {item.photo_url ? (
+                        <img src={item.photo_url} alt="" draggable={false} />
+                      ) : (
+                        item.icon
+                      )}
                       <span className="ds-item-label">{item.name[locale]}</span>
                       <span
                         className="ds-remove"
@@ -483,7 +526,11 @@ export default function SitePage({
               <div className="ds-palette">
                 {rentalItems.map((item) => (
                   <button key={item.id} className="ds-palette-item" type="button" onClick={() => addDsInstance(item.id)}>
-                    <span className="ds-palette-icon">{item.icon}</span>
+                    {item.photo_url ? (
+                      <img className="ds-palette-photo" src={item.photo_url} alt="" />
+                    ) : (
+                      <span className="ds-palette-icon">{item.icon}</span>
+                    )}
                     <span className="ds-palette-name">{item.name[locale]}</span>
                   </button>
                 ))}
@@ -537,12 +584,26 @@ export default function SitePage({
           <div className="wrap">
             <div className="pb-wrap">
               <div className="pb-visual" aria-hidden="true">
-                <div className="pb-ring">
-                  <div className="dot" style={{ top: "6%", left: "48%" }} />
-                  <div className="dot" style={{ top: "50%", left: "92%" }} />
-                  <div className="dot" style={{ top: "88%", left: "48%" }} />
-                  <div className="dot" style={{ top: "50%", left: "4%" }} />
-                </div>
+                {photoboothVideos.length > 0 ? (
+                  <video
+                    key={photoboothVideos[pbVideoIndex].id}
+                    className="pb-video"
+                    src={photoboothVideos[pbVideoIndex].video_url}
+                    autoPlay
+                    muted
+                    playsInline
+                    onEnded={() =>
+                      setPbVideoIndex((i) => (i + 1) % photoboothVideos.length)
+                    }
+                  />
+                ) : (
+                  <div className="pb-ring">
+                    <div className="dot" style={{ top: "6%", left: "48%" }} />
+                    <div className="dot" style={{ top: "50%", left: "92%" }} />
+                    <div className="dot" style={{ top: "88%", left: "48%" }} />
+                    <div className="dot" style={{ top: "50%", left: "4%" }} />
+                  </div>
+                )}
               </div>
               <div>
                 <p className="eyebrow">{t("pb.eyebrow")}</p>

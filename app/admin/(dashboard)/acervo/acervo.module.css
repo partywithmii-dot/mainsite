@@ -86,3 +86,9 @@
   color: #888;
   margin-top: 1rem;
 }
+
+.bgStatus {
+  margin: -0.4rem 0 0;
+  font-size: 0.78rem;
+  color: #666;
+}

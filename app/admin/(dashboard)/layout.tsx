@@ -6,8 +6,10 @@ import styles from "./admin.module.css";
 const NAV = [
   { href: "/admin/pedidos", label: "Pedidos" },
   { href: "/admin/acervo", label: "Acervo" },
+  { href: "/admin/hero", label: "Hero" },
   { href: "/admin/galeria", label: "Galeria" },
   { href: "/admin/photobooth", label: "Photobooth" },
+  { href: "/admin/photobooth-videos", label: "Vídeos Photobooth" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
