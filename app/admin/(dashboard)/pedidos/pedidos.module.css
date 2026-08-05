@@ -1,0 +1,84 @@
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 1.5rem;
+}
+
+.filterLink {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #ddd;
+  font-size: 0.85rem;
+  color: #444;
+  background: #fff;
+}
+
+.filterLink[data-active="true"] {
+  background: #171717;
+  color: #fff;
+  border-color: #171717;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+}
+
+.table th {
+  background: #f0efec;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: #666;
+}
+
+.badge {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: #eee;
+  color: #444;
+}
+
+.badge[data-status="new"] {
+  background: #fde68a;
+  color: #7c5a00;
+}
+
+.badge[data-status="quoted"] {
+  background: #bfdbfe;
+  color: #1e40af;
+}
+
+.badge[data-status="confirmed"] {
+  background: #bbf7d0;
+  color: #166534;
+}
+
+.badge[data-status="declined"] {
+  background: #fecaca;
+  color: #991b1b;
+}
+
+.badge[data-status="completed"] {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.empty {
+  text-align: center;
+  color: #888;
+  padding: 2rem !important;
+}

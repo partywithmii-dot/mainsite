@@ -1,0 +1,71 @@
+.subtitle {
+  color: #777;
+  font-size: 0.85rem;
+  margin: 0.25rem 0 1.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.2rem 1.4rem;
+}
+
+.card h2 {
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.card dt {
+  color: #888;
+}
+
+.items {
+  list-style: none;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.total {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.statusForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.statusForm select,
+.statusForm textarea {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.statusForm button {
+  align-self: flex-start;
+  padding: 0.5rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  background: #171717;
+  color: #fff;
+  cursor: pointer;
+}
