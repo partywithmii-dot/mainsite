@@ -63,3 +63,9 @@ export async function removeRentalItem(id: string) {
   revalidatePath("/admin/acervo");
   revalidatePath("/");
 }
+
+export async function removeRentalItems(ids: string[]) {
+  await Promise.all(ids.map((id) => deleteRentalItem(id)));
+  revalidatePath("/admin/acervo");
+  revalidatePath("/");
+}
