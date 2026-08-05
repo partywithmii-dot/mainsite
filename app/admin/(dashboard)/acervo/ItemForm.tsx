@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { RentalItem } from "@/lib/db/rental-items";
 import styles from "./acervo.module.css";
 
-const CATEGORIES = ["tables", "balloons", "backdrops", "decor"] as const;
+const CATEGORIES = ["tables", "balloons", "backdrops", "decor", "rentals"] as const;
 
 const MAX_DIMENSION = 1400;
 const BG_REMOVAL_TIMEOUT_MS = 20000;

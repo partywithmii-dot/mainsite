@@ -20,7 +20,7 @@ import {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const RENTAL_CATEGORIES: RentalCategory[] = ["tables", "balloons", "backdrops", "decor"];
+const RENTAL_CATEGORIES: RentalCategory[] = ["tables", "balloons", "backdrops", "decor", "rentals"];
 const GALLERY_TYPES: EventType[] = ["wedding", "birthday", "sweet16", "babyshower", "baptism"];
 
 type DsInstance = { uid: string; itemId: string; x: number; y: number; z: number };

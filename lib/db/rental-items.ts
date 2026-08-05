@@ -2,7 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export type Locale = "en" | "pt" | "es";
-export type RentalCategory = "tables" | "balloons" | "backdrops" | "decor";
+export type RentalCategory = "tables" | "balloons" | "backdrops" | "decor" | "rentals";
 
 export type RentalItem = {
   id: string;
