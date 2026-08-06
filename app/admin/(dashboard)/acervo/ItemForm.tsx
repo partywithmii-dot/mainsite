@@ -6,8 +6,8 @@ import styles from "./acervo.module.css";
 
 const CATEGORIES = ["tables", "balloons", "backdrops", "decor", "rentals"] as const;
 
-const MAX_DIMENSION = 1400;
-const BG_REMOVAL_TIMEOUT_MS = 20000;
+const MAX_DIMENSION = 1000;
+const BG_REMOVAL_TIMEOUT_MS = 30000;
 
 async function downscale(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file);
@@ -45,23 +45,21 @@ export default function ItemForm({
   action: (formData: FormData) => Promise<void>;
   item?: RentalItem;
 }) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const transparentInputRef = useRef<HTMLInputElement>(null);
   const [bgStatus, setBgStatus] = useState<"idle" | "processing" | "done" | "timeout" | "error">("idle");
   const [bgProgress, setBgProgress] = useState(0);
 
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const original = e.target.files?.[0];
-    if (!original) return;
+    if (transparentInputRef.current) transparentInputRef.current.value = "";
+    if (!original) {
+      setBgStatus("idle");
+      return;
+    }
     setBgStatus("processing");
     setBgProgress(0);
 
     const small = await downscale(original);
-
-    function setInputFile(file: File) {
-      const dt = new DataTransfer();
-      dt.items.add(file);
-      if (fileInputRef.current) fileInputRef.current.files = dt.files;
-    }
 
     try {
       const { removeBackground } = await import("@imgly/background-removal");
@@ -79,12 +77,14 @@ export default function ItemForm({
         small.name.replace(/\.[^.]+$/, "") + ".png",
         { type: "image/png" }
       );
-      setInputFile(processed);
+      const dt = new DataTransfer();
+      dt.items.add(processed);
+      if (transparentInputRef.current) transparentInputRef.current.files = dt.files;
       setBgStatus("done");
     } catch (err) {
-      // Timeout or any processing failure: still use the (smaller, faster to
-      // upload) resized photo rather than blocking her from saving at all.
-      setInputFile(small);
+      // Timeout or any processing failure: the plain photo above still
+      // saves normally, she just won't get a transparent Design Studio
+      // version from this upload (can retry later by re-uploading).
       setBgStatus(err instanceof Error && err.message === "timeout" ? "timeout" : "error");
     }
   }
@@ -149,26 +149,29 @@ export default function ItemForm({
 
       <label>
         {item?.photo_url ? "Trocar foto (opcional)" : "Foto"}
-        <input
-          ref={fileInputRef}
-          name="photo"
-          type="file"
-          accept="image/*"
-          onChange={handlePhotoChange}
-        />
+        <input name="photo" type="file" accept="image/*" onChange={handlePhotoChange} />
       </label>
+      <input ref={transparentInputRef} name="photo_transparent" type="file" style={{ display: "none" }} />
       {bgStatus === "processing" && (
-        <p className={styles.bgStatus}>Removendo fundo da foto… {bgProgress}%</p>
+        <p className={styles.bgStatus}>Preparando versão transparente pro Design Studio… {bgProgress}%</p>
       )}
-      {bgStatus === "done" && <p className={styles.bgStatus}>Fundo removido ✓</p>}
+      {bgStatus === "done" && (
+        <p className={styles.bgStatus}>Versão transparente pronta pro Design Studio ✓ (a foto normal continua com fundo, é só pra Rentals)</p>
+      )}
       {bgStatus === "timeout" && (
         <p className={styles.bgStatus}>
-          Demorou demais pra remover o fundo — salvei a foto original (redimensionada). Pode
-          editar o item depois e tentar de novo se quiser.
+          Demorou demais pra preparar a versão transparente — a foto normal foi salva mesmo
+          assim. Pode editar o item e subir a foto de novo depois pra tentar a versão
+          transparente outra vez.
         </p>
       )}
       {bgStatus === "error" && (
-        <p className={styles.bgStatus}>Não consegui remover o fundo — a foto original foi mantida.</p>
+        <p className={styles.bgStatus}>
+          Não consegui preparar a versão transparente — a foto normal foi salva mesmo assim.
+        </p>
+      )}
+      {item?.photo_url_transparent && bgStatus === "idle" && (
+        <p className={styles.bgStatus}>Já tem versão transparente salva pro Design Studio ✓</p>
       )}
 
       <label className={styles.checkbox}>

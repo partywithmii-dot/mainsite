@@ -9,8 +9,8 @@ import {
   type RentalCategory,
 } from "@/lib/db/rental-items";
 
-async function uploadIfProvided(formData: FormData): Promise<string | null> {
-  const file = formData.get("photo");
+async function uploadIfProvided(formData: FormData, field: string): Promise<string | null> {
+  const file = formData.get(field);
   if (!(file instanceof File) || file.size === 0) return null;
 
   const ext = file.name.split(".").pop() || "png";
@@ -24,8 +24,12 @@ async function uploadIfProvided(formData: FormData): Promise<string | null> {
   return data.publicUrl;
 }
 
-async function itemFromForm(formData: FormData, existingPhotoUrl?: string | null) {
-  const newPhotoUrl = await uploadIfProvided(formData);
+async function itemFromForm(
+  formData: FormData,
+  existing?: { photo_url: string | null; photo_url_transparent: string | null }
+) {
+  const newPhotoUrl = await uploadIfProvided(formData, "photo");
+  const newTransparentUrl = await uploadIfProvided(formData, "photo_transparent");
   return {
     category: String(formData.get("category")) as RentalCategory,
     name: {
@@ -40,7 +44,12 @@ async function itemFromForm(formData: FormData, existingPhotoUrl?: string | null
     },
     price: Number(formData.get("price") ?? 0),
     icon: String(formData.get("icon") ?? "") || null,
-    photo_url: newPhotoUrl ?? existingPhotoUrl ?? null,
+    photo_url: newPhotoUrl ?? existing?.photo_url ?? null,
+    // If a new plain photo was uploaded without a matching transparent version
+    // (e.g. background removal timed out), don't keep a stale transparent
+    // image from a previous, different photo.
+    photo_url_transparent:
+      newTransparentUrl ?? (newPhotoUrl ? null : existing?.photo_url_transparent ?? null),
     active: formData.get("active") === "on",
     sort_order: Number(formData.get("sort_order") ?? 0),
   };
@@ -52,8 +61,12 @@ export async function addRentalItem(formData: FormData) {
   revalidatePath("/");
 }
 
-export async function editRentalItem(id: string, existingPhotoUrl: string | null, formData: FormData) {
-  await updateRentalItem(id, await itemFromForm(formData, existingPhotoUrl));
+export async function editRentalItem(
+  id: string,
+  existing: { photo_url: string | null; photo_url_transparent: string | null },
+  formData: FormData
+) {
+  await updateRentalItem(id, await itemFromForm(formData, existing));
   revalidatePath("/admin/acervo");
   revalidatePath("/");
 }

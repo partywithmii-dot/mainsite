@@ -73,7 +73,13 @@ export default function AcervoList({ items }: { items: RentalItem[] }) {
                 {item.price} {!item.active && <span className={styles.inactive}>(inativo)</span>}
               </span>
             </summary>
-            <ItemForm action={editRentalItem.bind(null, item.id, item.photo_url)} item={item} />
+            <ItemForm
+              action={editRentalItem.bind(null, item.id, {
+                photo_url: item.photo_url,
+                photo_url_transparent: item.photo_url_transparent,
+              })}
+              item={item}
+            />
             <form action={removeRentalItem.bind(null, item.id)}>
               <button type="submit" className={styles.deleteButton}>
                 Excluir item

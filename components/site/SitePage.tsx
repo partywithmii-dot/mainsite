@@ -23,7 +23,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RENTAL_CATEGORIES: RentalCategory[] = ["tables", "balloons", "backdrops", "decor", "rentals"];
 const GALLERY_TYPES: EventType[] = ["wedding", "birthday", "sweet16", "babyshower", "baptism"];
 
-type DsInstance = { uid: string; itemId: string; x: number; y: number; z: number };
+type DsInstance = { uid: string; itemId: string; x: number; y: number; z: number; size: number };
+const DS_ITEM_DEFAULT_SIZE = 70;
+const DS_ITEM_MIN_SIZE = 32;
+const DS_ITEM_MAX_SIZE = 220;
 type CheckoutSource = "rentals" | "design-studio";
 
 export default function SitePage({
@@ -102,6 +105,7 @@ export default function SitePage({
   /* ---------- DESIGN STUDIO ---------- */
   const [dsScene, setDsScene] = useState<"indoor" | "outdoor">("indoor");
   const [dsInstances, setDsInstances] = useState<DsInstance[]>([]);
+  const [dsSelectedUid, setDsSelectedUid] = useState<string | null>(null);
   const dsZ = useRef(1);
   const dsCanvasRef = useRef<HTMLDivElement>(null);
 
@@ -110,12 +114,26 @@ export default function SitePage({
     const x = 30 + (n % 5) * 10 + (Math.floor(n / 5) % 2) * 5;
     const y = 25 + (Math.floor(n / 5) * 14) % 55;
     dsZ.current += 1;
-    setDsInstances((prev) => [...prev, { uid: "i" + Math.random().toString(36).slice(2, 9), itemId, x, y, z: dsZ.current }]);
+    const uid = "i" + Math.random().toString(36).slice(2, 9);
+    setDsInstances((prev) => [...prev, { uid, itemId, x, y, z: dsZ.current, size: DS_ITEM_DEFAULT_SIZE }]);
+    setDsSelectedUid(uid);
   }
   function removeDsInstance(uid: string) {
     setDsInstances((prev) => prev.filter((i) => i.uid !== uid));
+    setDsSelectedUid((cur) => (cur === uid ? null : cur));
+  }
+  function resizeDsInstance(uid: string, delta: number) {
+    setDsInstances((prev) =>
+      prev.map((i) =>
+        i.uid === uid
+          ? { ...i, size: Math.max(DS_ITEM_MIN_SIZE, Math.min(DS_ITEM_MAX_SIZE, i.size + delta)) }
+          : i
+      )
+    );
   }
   function dragDsInstance(uid: string, e: React.PointerEvent<HTMLDivElement>) {
+    e.stopPropagation();
+    setDsSelectedUid(uid);
     const canvas = dsCanvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -496,7 +514,11 @@ export default function SitePage({
             </div>
 
             <div className="ds-layout">
-              <div className={`ds-canvas scene-${dsScene}`} ref={dsCanvasRef}>
+              <div
+                className={`ds-canvas scene-${dsScene}`}
+                ref={dsCanvasRef}
+                onPointerDown={() => setDsSelectedUid(null)}
+              >
                 {dsInstances.length === 0 && (
                   <div className="ds-empty"><span>{t("ds.empty")}</span></div>
                 )}
@@ -510,49 +532,83 @@ export default function SitePage({
                 {dsInstances.map((inst) => {
                   const item = rentalItems.find((i) => i.id === inst.itemId);
                   if (!item) return null;
+                  const photo = item.photo_url_transparent ?? item.photo_url;
+                  const selected = inst.uid === dsSelectedUid;
                   return (
                     <div
                       key={inst.uid}
-                      className={`ds-item${item.photo_url ? " ds-item-photo" : ""}`}
-                      style={{ left: inst.x + "%", top: inst.y + "%", zIndex: inst.z }}
+                      className={`ds-item${photo ? " ds-item-photo" : ""}${selected ? " selected" : ""}`}
+                      style={{
+                        left: inst.x + "%",
+                        top: inst.y + "%",
+                        zIndex: inst.z,
+                        width: inst.size,
+                        height: inst.size,
+                        marginLeft: -inst.size / 2,
+                        marginTop: -inst.size / 2,
+                        fontSize: photo ? undefined : Math.round(inst.size * 0.42),
+                      }}
                       onPointerDown={(e) => dragDsInstance(inst.uid, e)}
                     >
-                      {item.photo_url ? (
-                        <img src={item.photo_url} alt="" draggable={false} />
+                      {photo ? (
+                        <img src={photo} alt="" draggable={false} />
                       ) : (
                         item.icon
                       )}
                       <span className="ds-item-label">{item.name[locale]}</span>
-                      <span
-                        className="ds-remove"
-                        aria-label="Remove"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => { e.stopPropagation(); removeDsInstance(inst.uid); }}
-                      >
-                        ×
-                      </span>
+                      {selected && (
+                        <div className="ds-item-controls" onPointerDown={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className="ds-resize"
+                            aria-label="Smaller"
+                            onClick={() => resizeDsInstance(inst.uid, -12)}
+                          >
+                            −
+                          </button>
+                          <button
+                            type="button"
+                            className="ds-resize"
+                            aria-label="Bigger"
+                            onClick={() => resizeDsInstance(inst.uid, 12)}
+                          >
+                            +
+                          </button>
+                          <button
+                            type="button"
+                            className="ds-remove"
+                            aria-label="Remove"
+                            onClick={() => removeDsInstance(inst.uid)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
               </div>
               <div className="ds-palette">
-                {rentalItems.map((item) => (
-                  <button key={item.id} className="ds-palette-item" type="button" onClick={() => addDsInstance(item.id)}>
-                    {item.photo_url ? (
-                      <img className="ds-palette-photo" src={item.photo_url} alt="" />
-                    ) : (
-                      <span className="ds-palette-icon">{item.icon}</span>
-                    )}
-                    <span className="ds-palette-name">{item.name[locale]}</span>
-                  </button>
-                ))}
+                {rentalItems.map((item) => {
+                  const photo = item.photo_url_transparent ?? item.photo_url;
+                  return (
+                    <button key={item.id} className="ds-palette-item" type="button" onClick={() => addDsInstance(item.id)}>
+                      {photo ? (
+                        <img className="ds-palette-photo" src={photo} alt="" />
+                      ) : (
+                        <span className="ds-palette-icon">{item.icon}</span>
+                      )}
+                      <span className="ds-palette-name">{item.name[locale]}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div className="ds-controls">
               <p className="ds-count"><strong>{dsInstances.length}</strong> {t("ds.count")}</p>
               <div className="ds-buttons">
-                <button className="btn btn-ghost btn-sm" onClick={() => setDsInstances([])}>{t("ds.clearBtn")}</button>
+                <button className="btn btn-ghost btn-sm" onClick={() => { setDsInstances([]); setDsSelectedUid(null); }}>{t("ds.clearBtn")}</button>
                 <button className="btn btn-primary btn-sm" disabled={dsInstances.length === 0} onClick={() => setDsModalOpen(true)}>
                   {t("ds.sendBtn")}
                 </button>
@@ -934,7 +990,7 @@ export default function SitePage({
                 <div className="checkout-success-icon">✓</div>
                 <h5>{t("checkout.successTitle")}</h5>
                 <p>{t("checkout.successBody")}</p>
-                <button className="btn btn-ghost btn-sm" onClick={() => { setCheckoutOpen(false); setCart(new Map()); setDsInstances([]); }}>
+                <button className="btn btn-ghost btn-sm" onClick={() => { setCheckoutOpen(false); setCart(new Map()); setDsInstances([]); setDsSelectedUid(null); }}>
                   {t("checkout.successClose")}
                 </button>
               </div>

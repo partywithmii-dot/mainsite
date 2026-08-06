@@ -12,6 +12,7 @@ export type RentalItem = {
   price: number;
   icon: string | null;
   photo_url: string | null;
+  photo_url_transparent: string | null;
   active: boolean;
   sort_order: number;
 };
