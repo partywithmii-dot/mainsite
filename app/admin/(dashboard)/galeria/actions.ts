@@ -38,6 +38,39 @@ export async function addGalleryPhoto(formData: FormData) {
   revalidatePath("/admin/galeria");
 }
 
+export async function addGalleryPhotos(formData: FormData) {
+  const files = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length === 0) throw new Error("Selecione ao menos uma foto.");
+
+  const event_type = String(formData.get("event_type")) as EventType;
+  const caption = String(formData.get("caption") ?? "") || null;
+  const active = formData.get("active") === "on";
+  const baseSortOrder = Number(formData.get("sort_order") ?? 0);
+
+  const uploads = await Promise.all(
+    files.map(async (file, i) => {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabaseAdmin()
+        .storage.from("gallery-photos")
+        .upload(path, file, { contentType: file.type });
+      if (error) throw new Error(error.message);
+      const { data } = supabaseAdmin().storage.from("gallery-photos").getPublicUrl(path);
+      return {
+        image_url: data.publicUrl,
+        event_type,
+        caption,
+        active,
+        sort_order: baseSortOrder + i,
+      };
+    })
+  );
+
+  await Promise.all(uploads.map((photo) => createGalleryPhoto(photo)));
+  revalidatePath("/admin/galeria");
+  revalidatePath("/");
+}
+
 export async function editGalleryPhoto(id: string, formData: FormData) {
   const newImageUrl = await uploadIfProvided(formData);
 

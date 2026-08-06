@@ -305,18 +305,29 @@ export default function SitePage({
   const [galleryFilter, setGalleryFilter] = useState<"all" | EventType>("all");
   const filteredGallery =
     galleryFilter === "all" ? galleryPhotos : galleryPhotos.filter((g) => g.event_type === galleryFilter);
-  const [lightbox, setLightbox] = useState<GalleryPhoto | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const lightbox =
+    lightboxIndex !== null && filteredGallery[lightboxIndex] ? filteredGallery[lightboxIndex] : null;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setLightbox(null);
+        setLightboxIndex(null);
         setDrawerOpen(false);
+      }
+      if (lightboxIndex === null || filteredGallery.length === 0) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setLightboxIndex((i) => (i === null ? null : (i + 1) % filteredGallery.length));
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setLightboxIndex((i) => (i === null ? null : (i - 1 + filteredGallery.length) % filteredGallery.length));
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [lightboxIndex, filteredGallery]);
 
   const mailtoContact = `mailto:partywithmii@gmail.com?subject=${encodeURIComponent("Party inquiry")}`;
   const mapSrc =
@@ -567,8 +578,8 @@ export default function SitePage({
               <p className="search-empty">{t("gallery.empty")}</p>
             ) : (
               <div className="gallery-grid">
-                {filteredGallery.map((photo) => (
-                  <div className="gallery-item" key={photo.id} onClick={() => setLightbox(photo)}>
+                {filteredGallery.map((photo, i) => (
+                  <div className="gallery-item" key={photo.id} onClick={() => setLightboxIndex(i)}>
                     <div className="ph" style={{ height: 220, backgroundImage: `url(${photo.image_url})`, backgroundSize: "cover", backgroundPosition: "center" }}>
                       {photo.caption && <span className="cap">{photo.caption}</span>}
                     </div>
@@ -768,12 +779,37 @@ export default function SitePage({
       </div>
 
       {/* ================= LIGHTBOX ================= */}
-      <div className={`lightbox${lightbox ? " open" : ""}`} onClick={(e) => { if (e.target === e.currentTarget) setLightbox(null); }}>
+      <div className={`lightbox${lightbox ? " open" : ""}`} onClick={(e) => { if (e.target === e.currentTarget) setLightboxIndex(null); }}>
         <div className="lightbox-box">
-          <div className="lightbox-ph" style={{ backgroundImage: lightbox ? `url(${lightbox.image_url})` : undefined }} />
+          <div className="lightbox-ph" style={{ backgroundImage: lightbox ? `url(${lightbox.image_url})` : undefined }}>
+            {filteredGallery.length > 1 && (
+              <>
+                <button
+                  className="lightbox-nav lightbox-prev"
+                  aria-label="Previous photo"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex((i) => (i === null ? null : (i - 1 + filteredGallery.length) % filteredGallery.length));
+                  }}
+                >
+                  ‹
+                </button>
+                <button
+                  className="lightbox-nav lightbox-next"
+                  aria-label="Next photo"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex((i) => (i === null ? null : (i + 1) % filteredGallery.length));
+                  }}
+                >
+                  ›
+                </button>
+              </>
+            )}
+          </div>
           <div className="lightbox-cap">
             <span>{lightbox?.caption}</span>
-            <button aria-label="Close" onClick={() => setLightbox(null)}>×</button>
+            <button aria-label="Close" onClick={() => setLightboxIndex(null)}>×</button>
           </div>
         </div>
       </div>

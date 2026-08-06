@@ -312,7 +312,15 @@
 }
 .pwm .lightbox.open{opacity:1; pointer-events:auto;}
 .pwm .lightbox-box{max-width:620px; width:100%; background:var(--surface); border-radius:1rem; overflow:hidden;}
-.pwm .lightbox-ph{aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; color:#fff; font-size:2rem; background-size:cover; background-position:center;}
+.pwm .lightbox-ph{aspect-ratio:4/3; position:relative; display:flex; align-items:center; justify-content:center; color:#fff; font-size:2rem; background-size:cover; background-position:center;}
+.pwm .lightbox-nav{
+  position:absolute; top:50%; transform:translateY(-50%); width:2.6rem; height:2.6rem; border-radius:50%;
+  border:none; background:rgba(20,16,12,0.45); color:#fff; font-size:1.6rem; line-height:1; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; backdrop-filter:blur(2px); transition:background .15s ease;
+}
+.pwm .lightbox-nav:hover{background:rgba(20,16,12,0.7);}
+.pwm .lightbox-prev{left:.7rem;}
+.pwm .lightbox-next{right:.7rem;}
 .pwm .lightbox-cap{padding:1rem 1.2rem; display:flex; justify-content:space-between; align-items:center; gap:1rem;}
 .pwm .lightbox-cap button{background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--ink-soft);}
 

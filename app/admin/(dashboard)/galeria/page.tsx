@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { listGalleryPhotos, type GalleryPhoto } from "@/lib/db/gallery";
-import { addGalleryPhoto, editGalleryPhoto, removeGalleryPhoto } from "./actions";
+import { addGalleryPhotos, editGalleryPhoto, removeGalleryPhoto } from "./actions";
 import styles from "./galeria.module.css";
 
 const EVENT_TYPES = [
@@ -20,8 +20,8 @@ export default async function GaleriaPage() {
       <h1>Galeria</h1>
 
       <details className={styles.card}>
-        <summary>+ Nova foto</summary>
-        <PhotoForm action={addGalleryPhoto} />
+        <summary>+ Novas fotos (pode selecionar várias de uma vez)</summary>
+        <NewPhotosForm />
       </details>
 
       <div className={styles.grid}>
@@ -51,6 +51,40 @@ export default async function GaleriaPage() {
         {photos.length === 0 && <p className={styles.empty}>Nenhuma foto ainda.</p>}
       </div>
     </div>
+  );
+}
+
+function NewPhotosForm() {
+  return (
+    <form action={addGalleryPhotos} className={styles.form}>
+      <label>
+        Fotos (segure Ctrl/Cmd pra selecionar várias)
+        <input name="photos" type="file" accept="image/*" multiple required />
+      </label>
+      <label>
+        Tipo de evento (aplica a todas as fotos selecionadas)
+        <select name="event_type" defaultValue="other">
+          {EVENT_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Legenda (aplica a todas — pode editar cada uma depois)
+        <input name="caption" />
+      </label>
+      <label>
+        Ordem inicial
+        <input name="sort_order" type="number" defaultValue={0} />
+      </label>
+      <label className={styles.checkbox}>
+        <input name="active" type="checkbox" defaultChecked />
+        Ativas (visíveis no site)
+      </label>
+      <button type="submit">Enviar fotos</button>
+    </form>
   );
 }
 
