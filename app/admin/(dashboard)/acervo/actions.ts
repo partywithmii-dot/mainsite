@@ -29,7 +29,6 @@ async function itemFromForm(
   existing?: { photo_url: string | null; photo_url_transparent: string | null }
 ) {
   const newPhotoUrl = await uploadIfProvided(formData, "photo");
-  const newTransparentUrl = await uploadIfProvided(formData, "photo_transparent");
   return {
     category: String(formData.get("category")) as RentalCategory,
     name: {
@@ -45,11 +44,10 @@ async function itemFromForm(
     price: Number(formData.get("price") ?? 0),
     icon: String(formData.get("icon") ?? "") || null,
     photo_url: newPhotoUrl ?? existing?.photo_url ?? null,
-    // If a new plain photo was uploaded without a matching transparent version
-    // (e.g. background removal timed out), don't keep a stale transparent
-    // image from a previous, different photo.
-    photo_url_transparent:
-      newTransparentUrl ?? (newPhotoUrl ? null : existing?.photo_url_transparent ?? null),
+    // A new plain photo makes any previously-generated transparent version
+    // stale (it was cut from the old photo) — clear it so Design Studio
+    // falls back to the new plain photo until she regenerates it.
+    photo_url_transparent: newPhotoUrl ? null : existing?.photo_url_transparent ?? null,
     active: formData.get("active") === "on",
     sort_order: Number(formData.get("sort_order") ?? 0),
   };
@@ -79,6 +77,20 @@ export async function removeRentalItem(id: string) {
 
 export async function removeRentalItems(ids: string[]) {
   await Promise.all(ids.map((id) => deleteRentalItem(id)));
+  revalidatePath("/admin/acervo");
+  revalidatePath("/");
+}
+
+export async function setTransparentPhoto(id: string, formData: FormData) {
+  const url = await uploadIfProvided(formData, "transparent_photo");
+  if (!url) throw new Error("Nenhuma imagem processada recebida.");
+  await updateRentalItem(id, { photo_url_transparent: url });
+  revalidatePath("/admin/acervo");
+  revalidatePath("/");
+}
+
+export async function clearTransparentPhoto(id: string) {
+  await updateRentalItem(id, { photo_url_transparent: null });
   revalidatePath("/admin/acervo");
   revalidatePath("/");
 }

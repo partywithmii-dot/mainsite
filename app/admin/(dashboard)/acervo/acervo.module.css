@@ -123,3 +123,39 @@
   font-size: 0.78rem;
   color: #666;
 }
+
+.transparentBlock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed #eee;
+}
+
+.transparentBtn {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #f7f6f4;
+  color: #171717;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.transparentBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.transparentBtnGhost {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: #888;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: underline;
+}

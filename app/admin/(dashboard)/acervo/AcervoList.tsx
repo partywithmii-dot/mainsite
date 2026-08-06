@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { RentalItem } from "@/lib/db/rental-items";
 import { editRentalItem, removeRentalItem, removeRentalItems } from "./actions";
 import ItemForm from "./ItemForm";
+import TransparentPhotoButton from "./TransparentPhotoButton";
 import styles from "./acervo.module.css";
 
 export default function AcervoList({ items }: { items: RentalItem[] }) {
@@ -80,6 +81,13 @@ export default function AcervoList({ items }: { items: RentalItem[] }) {
               })}
               item={item}
             />
+            {item.photo_url && (
+              <TransparentPhotoButton
+                itemId={item.id}
+                photoUrl={item.photo_url}
+                hasTransparent={!!item.photo_url_transparent}
+              />
+            )}
             <form action={removeRentalItem.bind(null, item.id)}>
               <button type="submit" className={styles.deleteButton}>
                 Excluir item
