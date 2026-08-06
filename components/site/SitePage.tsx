@@ -57,6 +57,7 @@ export default function SitePage({
 
   /* ---------- PHOTOBOOTH VIDEO PLAYLIST ---------- */
   const [pbVideoIndex, setPbVideoIndex] = useState(0);
+  const [pbMuted, setPbMuted] = useState(true);
 
   /* ---------- RENTALS ---------- */
   const [rentalFilter, setRentalFilter] = useState<"all" | RentalCategory>("all");
@@ -594,21 +595,31 @@ export default function SitePage({
         <section id="photobooth" className="section-alt">
           <div className="wrap">
             <div className="pb-wrap">
-              <div className="pb-visual" aria-hidden="true">
+              <div className="pb-visual">
                 {photoboothVideos.length > 0 ? (
-                  <video
-                    key={photoboothVideos[pbVideoIndex].id}
-                    className="pb-video"
-                    src={photoboothVideos[pbVideoIndex].video_url}
-                    autoPlay
-                    muted
-                    playsInline
-                    onEnded={() =>
-                      setPbVideoIndex((i) => (i + 1) % photoboothVideos.length)
-                    }
-                  />
+                  <>
+                    <video
+                      key={photoboothVideos[pbVideoIndex].id}
+                      className="pb-video"
+                      src={photoboothVideos[pbVideoIndex].video_url}
+                      autoPlay
+                      muted={pbMuted}
+                      playsInline
+                      onEnded={() =>
+                        setPbVideoIndex((i) => (i + 1) % photoboothVideos.length)
+                      }
+                    />
+                    <button
+                      className="pb-mute-btn"
+                      type="button"
+                      aria-label={pbMuted ? t("pb.unmute") : t("pb.mute")}
+                      onClick={() => setPbMuted((m) => !m)}
+                    >
+                      {pbMuted ? "🔇" : "🔊"}
+                    </button>
+                  </>
                 ) : (
-                  <div className="pb-ring">
+                  <div className="pb-ring" aria-hidden="true">
                     <div className="dot" style={{ top: "6%", left: "48%" }} />
                     <div className="dot" style={{ top: "50%", left: "92%" }} />
                     <div className="dot" style={{ top: "88%", left: "48%" }} />
