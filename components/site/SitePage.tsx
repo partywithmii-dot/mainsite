@@ -29,6 +29,11 @@ const DS_ITEM_MIN_SIZE = 32;
 const DS_ITEM_MAX_SIZE = 220;
 type CheckoutSource = "rentals" | "design-studio";
 
+// Design Studio (simulador onde a cliente monta o mockup) está ARQUIVADO por enquanto:
+// a Michelle quer refazer com calma antes de mostrar de novo (dez/2026). O código fica
+// intacto; para reativar, troque para true (volta a seção e o link do menu).
+const DESIGN_STUDIO_ENABLED = false;
+
 export default function SitePage({
   rentalItems,
   galleryPhotos,
@@ -364,7 +369,9 @@ export default function SitePage({
           <nav>
             <ul className={`nav-links${navOpen ? " open" : ""}`}>
               <li><a href="#rentals" onClick={() => setNavOpen(false)}>{t("nav.rentals")}</a></li>
-              <li><a href="#design-studio" onClick={() => setNavOpen(false)}>{t("nav.designstudio")}</a></li>
+              {DESIGN_STUDIO_ENABLED && (
+                <li><a href="#design-studio" onClick={() => setNavOpen(false)}>{t("nav.designstudio")}</a></li>
+              )}
               <li><a href="#gallery" onClick={() => setNavOpen(false)}>{t("nav.gallery")}</a></li>
               <li><a href="#photobooth" onClick={() => setNavOpen(false)}>{t("nav.photobooth")}</a></li>
               <li><a href="#full-setup" onClick={() => setNavOpen(false)}>{t("nav.fullsetup")}</a></li>
@@ -498,7 +505,8 @@ export default function SitePage({
           </div>
         </section>
 
-        {/* ================= DESIGN STUDIO ================= */}
+        {/* ================= DESIGN STUDIO (arquivado: ver DESIGN_STUDIO_ENABLED) ================= */}
+        {DESIGN_STUDIO_ENABLED && (
         <section id="design-studio" className="section-alt">
           <div className="wrap">
             <div className="section-head">
@@ -616,6 +624,7 @@ export default function SitePage({
             </div>
           </div>
         </section>
+        )}
 
         {/* ================= GALLERY ================= */}
         <section id="gallery">
